@@ -15,7 +15,7 @@ For the static link, which is the one to use on Linux:
 ```bash
 # Download the script of this release, read it, then run it.
 curl -fsSL --create-dirs -o tools/fetch-liblbug.sh \
-  https://raw.githubusercontent.com/crazy-goat/ladybug-php/v0.7.0/tools/fetch-liblbug.sh
+  https://raw.githubusercontent.com/crazy-goat/ladybug-php/v0.8.0/tools/fetch-liblbug.sh
 less tools/fetch-liblbug.sh
 bash tools/fetch-liblbug.sh 0.24.1 --static   # unpacks into ./lib
 pie install crazy-goat/ladybug-ext --enable-ladybug-static --with-liblbug="$PWD/lib"
@@ -31,7 +31,7 @@ On Linux prefer the static link: a dynamically linked liblbug 0.24.x crashes the
 `INSTALL` whenever another extension carrying libstdc++ (`intl` is enough) shares it. The
 [main README](https://github.com/crazy-goat/ladybug-php#ladybugdb-extensions) has the mechanism.
 
-Prebuilt binaries for PHP 8.2–8.5 are attached to every
+Prebuilt NTS binaries for PHP 8.2–8.6 are attached to every
 [ladybug-php release](https://github.com/crazy-goat/ladybug-php/releases) if you would rather
 not compile at all.
 
