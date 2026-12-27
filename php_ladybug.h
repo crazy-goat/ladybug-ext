@@ -28,7 +28,7 @@
  * way to get the extension was to build it from the checkout in front of you — it matters now
  * that binaries are distributed and a bug report starts with a version number.
  * Ladybug\Tests\Unit\ExtensionVersionTest keeps it from falling behind the changelog again. */
-#define PHP_LADYBUG_VERSION "0.6.0"
+#define PHP_LADYBUG_VERSION "0.7.0"
 
 /* Bumped on any incompatible change to the ladybug_* function set. ExtConnector refuses
  * to run against a mismatch rather than crashing on a changed signature. */
@@ -39,8 +39,8 @@
  * struct layouts between minor releases — so the runtime version is checked in MINIT and
  * the module refuses to load on a mismatch. Comma-separated major.minor series; keep in
  * sync with Ladybug\Connector\LibraryVersion (LibraryVersionParityTest compares them). */
-#define LADYBUG_LIBLBUG_VERIFIED      "0.19.1"
-#define LADYBUG_LIBLBUG_SERIES        "0.19"
+#define LADYBUG_LIBLBUG_VERIFIED      "0.24.1"
+#define LADYBUG_LIBLBUG_SERIES        "0.24"
 #define LADYBUG_ALLOW_ANY_LIBRARY_ENV "LADYBUG_ALLOW_ANY_LIBRARY"
 
 extern zend_module_entry ladybug_module_entry;
@@ -73,6 +73,8 @@ typedef struct _ladybug_result_object {
     lbug_query_result result;
     bool open;
     uint64_t columns;
+    /* One type per column, read once per result. Lives as long as the object: free_obj frees it. */
+    lbug_data_type_id *column_types;
     zval connection;
     zend_object std;
 } ladybug_result_object;
@@ -86,7 +88,7 @@ extern zend_class_entry *ladybug_exception_ce;
 extern zend_class_entry *ladybug_database_error_ce;
 extern zend_class_entry *ladybug_query_error_ce;
 
-#define LADYBUG_OBJ(type, object) ((type *) ((char *) (object) - XtOffsetOf(type, std)))
+#define LADYBUG_OBJ(type, object) ((type *) ((char *) (object) - offsetof(type, std)))
 
 #define LADYBUG_DATABASE_P(zv)   LADYBUG_OBJ(ladybug_database_object, Z_OBJ_P(zv))
 #define LADYBUG_CONNECTION_P(zv) LADYBUG_OBJ(ladybug_connection_object, Z_OBJ_P(zv))
@@ -106,7 +108,7 @@ zend_class_entry *node_ce;
 zend_class_entry *rel_ce;
 zend_class_entry *path_ce;
 zend_class_entry *datetime_ce;
-zend_class_entry *dateinterval_ce;
+zval utc_epoch; /* per request: the object every temporal value is cloned from */
 ZEND_END_MODULE_GLOBALS(ladybug)
 
 ZEND_EXTERN_MODULE_GLOBALS(ladybug)
@@ -117,6 +119,10 @@ ZEND_EXTERN_MODULE_GLOBALS(ladybug)
 
 /* Converts one lbug_value into a zval. Returns FAILURE with an exception pending. */
 int ladybug_value_to_zval(lbug_value *value, zval *out);
+
+/* The same for a value whose type the caller already knows. LBUG_ANY (which names no concrete
+ * type) asks liblbug instead. */
+int ladybug_typed_value_to_zval(lbug_value *value, lbug_data_type_id type_id, zval *out);
 
 /* Throws Ladybug\Ext\Exception with a printf-style message. */
 void ladybug_throw(zend_class_entry *ce, const char *format, ...);
