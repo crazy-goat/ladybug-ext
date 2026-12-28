@@ -28,7 +28,7 @@
  * way to get the extension was to build it from the checkout in front of you — it matters now
  * that binaries are distributed and a bug report starts with a version number.
  * Ladybug\Tests\Unit\ExtensionVersionTest keeps it from falling behind the changelog again. */
-#define PHP_LADYBUG_VERSION "0.8.0"
+#define PHP_LADYBUG_VERSION "0.9.0"
 
 /* Bumped on any incompatible change to the ladybug_* function set. ExtConnector refuses
  * to run against a mismatch rather than crashing on a changed signature. */
@@ -62,9 +62,9 @@ typedef enum {
     LADYBUG_NODE_RESULT,
 } ladybug_node_kind;
 
-typedef struct _ladybug_node ladybug_node;
+typedef struct ladybug_node ladybug_node;
 
-struct _ladybug_node {
+struct ladybug_node {
     ladybug_node *parent;
     ladybug_node *children;
     ladybug_node *next;
@@ -88,25 +88,25 @@ struct _ladybug_node {
 /* -- handle objects ------------------------------------------------------------------ */
 
 /* node is NULL for a handle that never got a native resource, or for a closed result. */
-typedef struct _ladybug_database_object {
+typedef struct ladybug_database_object {
     ladybug_node *node;
     zend_object std;
 } ladybug_database_object;
 
-typedef struct _ladybug_connection_object {
+typedef struct ladybug_connection_object {
     ladybug_node *node;
     /* Keeps the database object alive. */
     zval database;
     zend_object std;
 } ladybug_connection_object;
 
-typedef struct _ladybug_statement_object {
+typedef struct ladybug_statement_object {
     ladybug_node *node;
     zval connection;
     zend_object std;
 } ladybug_statement_object;
 
-typedef struct _ladybug_result_object {
+typedef struct ladybug_result_object {
     /* Shared by all results of one query chain. */
     ladybug_node *node;
     /* This handle's view. It is never destroyed itself: node->native.result is. */
@@ -142,12 +142,12 @@ extern zend_class_entry *ladybug_query_error_ce;
  * within a request and are looked up lazily, then cached here for the rest of it.
  */
 ZEND_BEGIN_MODULE_GLOBALS(ladybug)
-zend_class_entry *internal_id_ce;
-zend_class_entry *node_ce;
-zend_class_entry *rel_ce;
-zend_class_entry *path_ce;
-zend_class_entry *datetime_ce;
-zval utc_epoch; /* per request: the object every temporal value is cloned from */
+    zend_class_entry *internal_id_ce;
+    zend_class_entry *node_ce;
+    zend_class_entry *rel_ce;
+    zend_class_entry *path_ce;
+    zend_class_entry *datetime_ce;
+    zval utc_epoch; /* per request: the object every temporal value is cloned from */
 ZEND_END_MODULE_GLOBALS(ladybug)
 
 ZEND_EXTERN_MODULE_GLOBALS(ladybug)

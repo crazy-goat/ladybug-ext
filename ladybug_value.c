@@ -114,10 +114,10 @@ static void ladybug_int128_to_zval(lbug_int128_t value, zval *out)
 
     if (negative) {
         /* Negate across the pair without overflowing either half. */
-        unsigned __int128 combined = ((unsigned __int128) (uint64_t) value.high << 64) | value.low;
+        unsigned __int128 combined = ((unsigned __int128) (uint64_t) value.high << 64U) | value.low;
         magnitude = (unsigned __int128) (-(__int128) combined);
     } else {
-        magnitude = ((unsigned __int128) (uint64_t) value.high << 64) | value.low;
+        magnitude = ((unsigned __int128) (uint64_t) value.high << 64U) | value.low;
     }
 
     buffer[position] = '\0';
@@ -742,8 +742,8 @@ static zval *ladybug_path_field(HashTable *fields, const char *name)
     zend_string *key;
     zval *entry;
 
-    ZEND_HASH_FOREACH_STR_KEY_VAL(fields, key, entry)
-    {
+    /* NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): PHP macro steps over Bucket[], in bounds. */
+    ZEND_HASH_FOREACH_STR_KEY_VAL(fields, key, entry) {
         if (key != NULL &&
             zend_binary_strcasecmp(ZSTR_VAL(key), ZSTR_LEN(key), name, strlen(name)) == 0) {
             return entry;
@@ -774,8 +774,7 @@ static int ladybug_path_members(
         return FAILURE;
     }
 
-    ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(field), entry)
-    {
+    ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(field), entry) {
         if (Z_TYPE_P(entry) != IS_OBJECT || !instanceof_function(Z_OBJCE_P(entry), expected)) {
             ladybug_throw(
                 ladybug_exception_ce,
@@ -967,6 +966,7 @@ int ladybug_typed_value_to_zval(lbug_value *value, lbug_data_type_id type_id, zv
             if (lbug_value_get_int8(value, &result) != LbugSuccess) {
                 goto read_failed;
             }
+            /* NOLINTNEXTLINE(bugprone-signed-char-misuse): int8_t is a number here, keep the sign. */
             ZVAL_LONG(out, result);
             return SUCCESS;
         }
