@@ -15,7 +15,7 @@ For the static link, which is the one to use on Linux:
 ```bash
 # Download the script of this release, read it, then run it.
 curl -fsSL --create-dirs -o tools/fetch-liblbug.sh \
-  https://raw.githubusercontent.com/crazy-goat/ladybug-php/v0.11.0/tools/fetch-liblbug.sh
+  https://raw.githubusercontent.com/crazy-goat/ladybug-php/v0.13.1/tools/fetch-liblbug.sh
 less tools/fetch-liblbug.sh
 bash tools/fetch-liblbug.sh 0.24.1 --static   # unpacks into ./lib
 pie install crazy-goat/ladybug-ext --enable-ladybug-static --with-liblbug="$PWD/lib"
